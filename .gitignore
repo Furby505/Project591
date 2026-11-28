@@ -3,3 +3,4 @@ __pycache__/
 data/*.jsonl
 data/*.flow
 .ipynb_checkpoints/
+extension/build/

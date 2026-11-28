@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Permission Probe - B_activetab",
+  "version": "1.0",
+  "description": "Controlled experiment: activeTab (temporary access after a user click).",
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Run permission probe" },
+  "permissions": ["activeTab", "scripting"]
+}

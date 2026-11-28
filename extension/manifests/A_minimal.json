@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Permission Probe - A_minimal",
+  "version": "1.0",
+  "description": "Controlled experiment: no permissions at all (baseline).",
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Run permission probe" }
+}
