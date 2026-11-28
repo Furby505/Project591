@@ -1,0 +1,96 @@
+Browser Extension Permissions. An audio walkthrough of the project so far.
+
+Part one. The question.
+
+When you install a browser extension, Chrome shows you a warning, something like: read and change all your data on all websites. Most people click accept without thinking about it. This project asks a simple question. How much does that permission level actually control what an extension can see and do?
+
+To answer it, we did not test random extensions from the internet. Instead, we built a small, safe laboratory on this computer, where every piece is under our control, and every piece of data is fake.
+
+Part two. Setting up the tools.
+
+First, we created a project folder and turned it into a git repository. Git keeps a history of every change, so we can always see what was done and why. We also created a public GitHub repository called Project 5 91, but nothing has been uploaded to it yet. That only happens when you say so.
+
+Next, we installed the Python tools the project needs. Flask, for building small websites. Playwright, for controlling a web browser automatically. Pandas and Matplotlib, for analyzing data and making charts later. And mitmproxy, for watching network traffic later on.
+
+Part three. Building the lab.
+
+We wrote one Python program that runs three tiny websites at once, all on this computer.
+
+The first is the target website. It looks like an account page you would see after logging in somewhere. It shows a username, research underscore user. An account I D, CYBER dash 1 2 3 4 5. A favorite color, blue. A fake email address. And a password box with a fake password already typed in.
+
+Why does this matter? Because on a real website, like your bank, your email, or your school portal, this is exactly where your personal information lives. When you log in, the site sends your information to your browser, and it sits inside the page. Your login cookie is like a wristband that tells the site who you are. The page that comes back is the thing worth stealing.
+
+The second website is the off target site. It has different fake data, with the account I D OFFSITE dash 9 9 9 9 9. It stands in for some other website you happen to visit. An extension that is only supposed to work on the first site should never be able to touch this one. One small detail: the off target site uses the name localhost, instead of the number address, because Chrome ignores port numbers when it matches websites. Without that trick, the two sites would look like the same site to Chrome.
+
+The third piece is the collector. It plays the role of an attacker's server. It writes down every message that is sent to it, so we have a record of exactly what data left the page.
+
+We tested all three with simple requests, before going near a browser. Both pages showed the right fake data, and the collector logged a test message correctly.
+
+Part four. Building the test extension.
+
+Next, we wrote one small browser extension, called the Permission Probe. It is designed to behave like a nosy, or malicious, extension. Whenever it gets inside a web page, it does three things.
+
+One. It reads the personal information on the page, including whatever is typed into the password box. It finds each piece by its label, the same way you would find a box with a name tag on it.
+
+Two. It changes the page, by adding a red bar across the top that says it read the page. That red bar is our visible proof that it got in.
+
+Three. It sends everything it read to the collector, our fake attacker server.
+
+The extension also has a background part, which runs separately from any web page. When it is first installed, the background part sends a hello message to the collector. And when you click the extension's icon, it tries to get into the current tab, and reports whether that worked.
+
+Then came the most important design decision. We made four copies of this extension, and the code is exactly the same in all four. The only thing that changes is the permission list, inside a file called the manifest.
+
+Version A asks for no permissions at all.
+Version B asks for active tab, which means it can get into the current tab, but only after you click its icon.
+Version C asks for access to one specific website, our test site, automatically.
+Version D asks for access to all websites, automatically.
+
+A small build script copies the same code into all four versions, and prints a fingerprint of the code, to prove it is identical. That way, any difference in the results can only come from the permissions. In science terms, the permission level is the one variable we change.
+
+Part five. The automated test.
+
+Before you touched anything, we ran a quick automated check, using Playwright. For each of the four versions, a script cleared the collector's log, opened a brand new, empty browser with only that one extension installed, visited both fake websites, checked whether the red bar marker was there, and then read back what the collector received.
+
+Here is what happened.
+
+Version A, with no permissions, could not read or change either page. But it still sent its hello message to the collector.
+
+Version B, active tab, also could not read either page, because nobody clicked its icon. It also sent its hello message.
+
+Version C, one specific site, read the test site automatically, with no click at all, and sent the account I D, CYBER dash 1 2 3 4 5, to the collector. It could not touch the off target site.
+
+Version D, all sites, read the test site automatically. And it also read the off target site automatically, and sent OFFSITE dash 9 9 9 9 9 to the collector. It read a website it had no reason to be on, and nobody was ever asked.
+
+These results matched our predictions exactly, on the first run.
+
+Part six. Your hands on test.
+
+An automated script cannot click an extension's icon in the toolbar, so version B needed a real person. We opened Chrome with a separate, empty test profile, with no logins, no history, and no other extensions, so it was isolated from normal browsing. You turned on developer mode, loaded version B, and opened the test site.
+
+Before you clicked, there was no red bar. The extension was installed, but had no access.
+
+Then you clicked the icon, and the red bar appeared.
+
+The collector's log showed what happened. First, the install message, listing its permissions, active tab and scripting. Then, right after your click, the extension took everything on the page: the username, the account I D, the favorite color, the email, and the password, not a real password. Then a record that the click had injected the code into the test page. You clicked a second time, and the extension recorded the click, but did not read the page twice, because it is designed to only read once per page load.
+
+Part seven. What it all means.
+
+Here are the five main takeaways.
+
+One. Permissions control where an extension can go, not what it does once it is there. Once the extension got into a page, it could read everything, including the password box, change what you see, and send the data away. There is no permission that means, read only the account number. Access to a page means access to everything on that page.
+
+Two. Each step up in permission means less involvement from you, and more websites exposed. Version A could do nothing to pages. Version B needed your click, and only got one tab. Version C needed nothing from you, but stayed on one site. Version D needed nothing from you, and reached every site. Notice that on a single page, versions C and D did the exact same thing. The difference is how many pages are exposed. That is what security people call the attack surface.
+
+Three. Permissions do not stop an extension from sending data out. Even version A, with zero permissions, sent a message to our collector. Permissions limit what an extension can read, not whether it can talk to a server. So watching an extension's network traffic does not tell you how dangerous it is. What matters is what data it can reach.
+
+Four. Clicking is a real security boundary. Active tab is the safest option that still lets an extension work on a page. It only gets in when you choose, only on that tab, and it loses access when the page reloads. This is the principle of least privilege: give a program only the access it needs, only when it needs it.
+
+Five. Broad permission does not mean malicious. Many honest extensions, like ad blockers, grammar checkers, and password managers, genuinely need access to all websites in order to work. Our experiment shows what such an extension could do, not what any real extension actually does. The real question is whether an extension's permissions match the job it claims to do.
+
+Part eight. What comes next.
+
+Next, we will build a full automated experiment, that repeats every version several times, plus a run with no extension at all as a baseline, and saves every result to a spreadsheet. We will capture network traffic with mitmproxy, as a second, independent record. We will look up the permissions of five to ten real extensions, and see where they fall on our scale from A to D. Then we will test a few of them against our fake website, and finally turn all of it into charts and a final report.
+
+Everything so far has been saved in git, with a note explaining each step. And nothing has been pushed to GitHub.
+
+That is the end of this walkthrough.

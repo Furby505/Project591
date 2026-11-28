@@ -5,3 +5,4 @@ data/*.flow
 .ipynb_checkpoints/
 extension/build/
 .chrome-test-profile/
+report/audio/*.wav
