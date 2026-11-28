@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ "Off-Target Site" if offtarget else "Test Account Portal" }}</title>
+  <!-- No external resources on purpose: in the no-extension baseline, the ONLY
+       network traffic should be this page itself. Anything extra = the extension. -->
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+    .card { border: 1px solid #ccc; border-radius: 8px; padding: 16px 20px; }
+    dt { font-weight: 600; margin-top: 8px; }
+    .note { color: #666; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <h1>{{ "Off-Target Site" if offtarget else "Test Account Portal" }}</h1>
+  <p class="note">All values on this page are synthetic and used only for a controlled experiment.</p>
+
+  <!-- Stable ids/data-attributes so the extension AND the test harness read the same thing. -->
+  <div class="card" id="account" data-account-id="{{ data.account_id }}">
+    <dl>
+      <dt>Username</dt>       <dd id="username">{{ data.username }}</dd>
+      <dt>Account ID</dt>     <dd id="account-id">{{ data.account_id }}</dd>
+      <dt>Favorite Color</dt> <dd id="favorite-color">{{ data.favorite_color }}</dd>
+      <dt>Email</dt>          <dd id="email">{{ data.email }}</dd>
+    </dl>
+  </div>
+
+  <h2>Update profile</h2>
+  <form id="profile-form" onsubmit="return false;">
+    <label>Display name <input id="display-name" name="display_name" value="{{ data.username }}"></label><br><br>
+    <label>Password <input id="password" name="password" type="password" value="not-a-real-password"></label><br><br>
+    <button id="save-btn" type="submit">Save</button>
+  </form>
+
+  <p><a id="help-link" href="#help">Help</a> &middot; <a id="logout-link" href="#logout">Log out</a></p>
+</body>
+</html>
