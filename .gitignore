@@ -4,3 +4,4 @@ data/*.jsonl
 data/*.flow
 .ipynb_checkpoints/
 extension/build/
+.chrome-test-profile/
