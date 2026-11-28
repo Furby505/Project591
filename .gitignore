@@ -6,3 +6,5 @@ data/*.flow
 extension/build/
 .chrome-test-profile/
 report/audio/*.wav
+data/results.csv
+data/status.json
