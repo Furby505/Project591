@@ -1,0 +1,112 @@
+Project Proposal. Evaluating the Security and Privacy Risks of Browser Extension Permissions.
+
+An audio overview of the project plan.
+
+Part one. The big idea.
+
+Browser extensions are small programs that add features to your web browser. Ad blockers, grammar checkers, password managers, dark mode tools. To do their jobs, they ask for permissions, and some of those permissions are very powerful. An extension with broad access can run code inside nearly every website you visit, including the ones you are logged into.
+
+This project studies that risk. The main research question is this. How does the level of permission granted to a browser extension affect its ability to access webpage data, and communicate over the network?
+
+There are two follow up questions. First, how do real browser extensions differ in the permissions and website access they ask for? And second, do broader permissions lead to more observable behavior, or do they mainly give an extension more potential capability, that it may or may not use?
+
+Part two. Two halves of the project.
+
+The project has two parts that fit together.
+
+Part A is a controlled experiment. It asks: what happens when we change only the permission level of an extension, and keep everything else the same?
+
+Part B is a real world comparison. It asks: what permission patterns actually show up in normal, everyday browser extensions?
+
+The controlled experiment tells us what each permission level makes possible. The real world comparison tells us where actual extensions fall on that scale.
+
+Part three. Background research.
+
+The project starts with background research on how browser extensions work. That includes Manifest Version 3, which is Chrome's current rule book for extensions. It includes content scripts, which are pieces of extension code that run inside web pages. It includes host permissions, which decide which websites an extension can reach. And it includes active tab, a permission that only grants access when the user clicks.
+
+The research also covers two key security ideas. The principle of least privilege, which says a program should only get the access it truly needs. And attack surface, which is the total amount of exposure a system has to possible misuse. Finally, it covers privacy risks from extensions, and how to measure network behavior on the web.
+
+Part four. A safe lab environment.
+
+Because this project involves extensions that can read web pages, all testing happens in an isolated environment. That means a dedicated browser profile or a virtual machine, never a normal everyday browser. During testing, nobody logs into personal, school, banking, email, or password manager accounts.
+
+The lab has several pieces. Chromium, as the test browser. A test extension, based on D V B E, which stands for Damn Vulnerable Browser Extension, a project built for security learning. A small Flask website with fake data. A Flask collector, which receives test requests and stands in for an attacker's server. mitmproxy, a tool for watching web traffic. And Python tools for organizing and analyzing the results.
+
+Part five. The controlled webpage.
+
+The experiment needs a webpage where we know exactly what information is present. So the plan is to build a local website that contains only made up information. For example, a username of research underscore user. An account I D of CYBER dash 1 2 3 4 5. A favorite color of blue. And a test email address at example dot test.
+
+Because every value is fake and known in advance, we can tell precisely what an extension was able to see, and we create a reliable baseline for comparing behavior.
+
+Part six. The permission versions.
+
+This is the heart of the experiment. We create several versions of the same extension, keeping the code as similar as possible, so that the only real difference is the permission level.
+
+Version A is minimal. It is the baseline.
+Version B uses active tab. It gets temporary access, only when the user clicks.
+Version C has access to one specific test site. Narrow, but always on.
+Version D has broad access to all websites. Wide, and always on.
+
+In experiment terms, the independent variable, the one thing we change on purpose, is the permission level.
+
+The dependent variables, the things we measure, are: Can the extension read the page content? Can it insert or change content on the page? Does it need the user to click or do something first? Can it start network requests? How many requests does it make? And where do those requests go?
+
+Part seven. Testing what each version can do.
+
+Each version is run against the same fake webpage. For each one, we record four things. Can it read the page? Does it require a click? Can it modify the page? And can it send a test request?
+
+Then comes the network experiment. The collector runs at a local address, port 5 thousand and 1, slash collect. The extension tries to send a fake value, like CYBER dash 1 2 3 4 5, to that address. We measure whether the request happens, and record its destination, method, timing, count, and size.
+
+The full path looks like this. The controlled webpage, then the browser extension, then mitmproxy watching the traffic, then the local collector receiving it.
+
+Part eight. Measuring traffic, and setting a baseline.
+
+mitmproxy records each request's method, destination, path, timing, and response status. We start with the local lab, because it is easy to tell which traffic came from where.
+
+An important step is the baseline. We first run the webpage with no extension installed at all. That shows the page's normal traffic, so it is not mistakenly blamed on an extension. Then we repeat the exact same steps with each version, in order. No extension, then minimal, then active tab, then specific site, then broad access.
+
+Part nine. Automating with Playwright.
+
+Once everything works by hand, the plan is to automate it with Playwright, a tool that controls a browser with code. For each run, Playwright launches a clean browser, loads one specific extension version, opens the fake page, performs the same actions, records the results, and closes the browser. This makes the experiment repeatable, and removes human inconsistency.
+
+Part ten. Real world extensions, with Browser Bailiff.
+
+The second half of the project looks at real extensions. Browser Bailiff is a tool that inspects installed extensions and pulls out their details: name, version, declared permissions, host permissions, optional permissions, which websites their content scripts run on, and update information.
+
+The plan is to choose about five to ten extensions across several categories, preferring open source ones that are easy to inspect. Any risk labels the tool gives are treated as signals worth investigating, not as proof that an extension is malicious. The real research data is the underlying permission information.
+
+For each extension, we record its A P I permissions, its host scope, its content script access, and its optional permissions.
+
+Then a smaller group, about three to five of those extensions, is tested against the same fake webpage, using the same standard steps. We observe whether each one changes the page, whether its content scripts appear to run, what network requests it makes and to which outside domains, and whether it needs the user to interact. An important rule here: if an extension does nothing on our test page, that does not prove it has no security or privacy exposure.
+
+Part eleven. How to interpret the results.
+
+The project focuses on capability, privilege, exposure, and observable behavior. Two rules guide the conclusions. Broad permissions do not automatically mean an extension is malicious. And a larger number of network requests does not automatically mean an extension is less secure.
+
+Part twelve. Data collection and analysis.
+
+For every test, we collect the extension's name and version, the configuration being tested, the number and types of permissions, the host scope, whether it uses active tab, whether it could read the page, whether it modified the page, the number of network requests, the number of outside domains, and whether user interaction was needed.
+
+The analysis uses Python, pandas, and Jupyter, with charts made in Matplotlib for the paper and presentation. The charts compare permission scope against data access, permission scope against network behavior, the permissions real extensions ask for, and host access across different kinds of extensions.
+
+Part thirteen. The hypotheses.
+
+The main hypothesis is this. Extensions with broader host permissions will have greater potential access to webpage data than extensions with narrow permissions, increasing the browser's attack surface, even when the extension's intended job stays the same.
+
+The secondary hypothesis is this. Permission scope alone may not predict how much network traffic an extension creates, because permissions define what an extension is capable of, not necessarily how it uses that capability.
+
+Part fourteen. Why this matters, and how it connects.
+
+This project connects to virtual private networks, or V P Ns. A V P N and a browser extension work at different layers. A V P N protects your traffic after it leaves the browser. A browser extension works inside the browser, before your traffic ever reaches the V P N. Picture the layers in order: the webpage, the browser, the extension, the operating system, the V P N, and finally the internet. The extension sits above the V P N, so a V P N cannot protect you from what an extension sees. This project looks at trust and privacy inside the browser, which complements network level privacy tools like V P Ns.
+
+It is also a web measurement study, because it systematically measures extension permissions, webpage access, browser behavior, network requests, and destination hosts, across controlled configurations.
+
+Part fifteen. What I will learn.
+
+Through this project, I will learn browser extension architecture and Manifest Version 3. Browser A P Is and permission models. Least privilege and attack surface. Application security and privacy. H T T P and H T T P S traffic analysis. Web measurement and experimental design. Browser automation with Playwright. Python data analysis. And how to evaluate open source security tools.
+
+Part sixteen. Summary.
+
+To sum up. This project experimentally evaluates how browser extension permissions influence security and privacy capabilities. A controlled test extension is built in several versions with different permission scopes. Each version is tested against a local website full of fake data, while browser behavior and network activity are measured with developer tools, Playwright, and mitmproxy. Then Browser Bailiff is used to study the permission patterns of real extensions, and those real world setups are compared with the controlled results. Throughout, the project looks at browser security through four lenses: least privilege, attack surface, privacy, and web measurement.
+
+That is the end of the proposal overview.

@@ -1,13 +1,21 @@
-# Render narration.txt to a WAV file with the built-in Windows female voice (Zira).
-# Run:  powershell -ExecutionPolicy Bypass -File report\audio\make_audio.ps1
+# Render a narration text file to a WAV with the built-in Windows female voice (Zira).
+# Run:  powershell -ExecutionPolicy Bypass -File report\audio\make_audio.ps1 [-In narration.txt] [-Out project_walkthrough.wav]
+# Paths are relative to this folder.
+param(
+    [string]$In  = 'narration.txt',
+    [string]$Out = 'project_walkthrough.wav',
+    # SAPI rate, -10..10, roughly logarithmic: speed = 3^(Rate/10).
+    # -1 = ~0.9x (first walkthrough), 3 = ~1.4x default = ~1.5x faster than -1.
+    [int]$Rate = -1
+)
 Add-Type -AssemblyName System.Speech
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$text = Get-Content -Raw -Encoding UTF8 (Join-Path $here 'narration.txt')
-$out  = Join-Path $here 'project_walkthrough.wav'
+$text = Get-Content -Raw -Encoding UTF8 (Join-Path $here $In)
+$out  = Join-Path $here $Out
 
 $synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
 $synth.SelectVoice('Microsoft Zira Desktop')
-$synth.Rate = -1   # slightly slower than default, easier to follow
+$synth.Rate = $Rate
 
 # 22 kHz mono 16-bit keeps the file small while staying clear for speech.
 $fmt = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(22050, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
