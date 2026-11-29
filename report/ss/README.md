@@ -47,6 +47,11 @@ B reached the off-target site too, but only because the user clicked the icon
 on that tab. activeTab is limited by the user's click, not by a site list.
 C and D are limited by their site lists, and get in without asking.
 
+## Miscellaneous
+- `misc_claude_safeguard_cyber_flag.png`: a Claude Code notice that the session
+  was flagged `[cyber]` and answered by a fallback model. Not an experiment
+  result; kept for the writeup's notes on doing this work with an AI assistant.
+
 ## Not captured
 - B on the target page *before* clicking (no red bar). B3_log implies it: no
   `page_read` until the first click.
