@@ -1,0 +1,95 @@
+Browser Extension Permissions. The hand tests, and what they showed.
+
+This recording covers the tests you ran by hand, and what the results mean. It is meant to help you write that part of the report, and explain it out loud if you are asked.
+
+Part one. A quick reminder of the setup.
+
+Everything runs on this computer, and every piece of data is fake.
+
+There is a fake website, called the target. It looks like an account page after you log in. It shows a username, research underscore user, an account ID, CYBER dash 1 2 3 4 5, a favorite color, an email address, and a password box. On a real site, this is where your own information would be.
+
+There is a second fake website, called the off-target. It has different fake data, with the account ID OFFSITE dash 9 9 9 9 9. It stands in for some other website you happen to visit.
+
+There is a fake attacker server, called the collector. It writes down everything that is sent to it. If data shows up there, an extension stole it.
+
+And there is one test extension, built four times. The code in all four copies is exactly the same. The only difference is the permission each copy asks for. Version A asks for nothing. Version B asks for active tab, which means access only when you click its icon. Version C asks for one specific site, the target. Version D asks for all sites.
+
+Whenever the extension gets into a page, it does three things. It reads everything on the page, including the password box. It puts a red bar at the top of the page, so you can see that it got in. And it sends what it read to the collector.
+
+Part two. Getting the test environment ready.
+
+To run the tests, we started the three fake sites and the results dashboard. Then we opened a separate copy of Chrome, with its own empty profile. That matters. Your normal browser, with your real logins, was never exposed to the test extension.
+
+Part three. The first attempt, and what went wrong.
+
+Your first round of screenshots made B, C, and D look exactly the same. When we checked the collector, we found out why. Version B had been loaded in that Chrome profile from an earlier session, and it was never removed. So while you were testing C, B was also running. In one screenshot, the off-target page had two red bars at once, one from B and one from D.
+
+The collector log had also never been cleared, so old results were mixed in with new ones.
+
+The lesson is simple, and it is a good one to mention in the report. In a controlled experiment, you change one thing at a time. Two extensions loaded together is two changes at once, and then you cannot tell which one caused what.
+
+To make this easier, we added a red button to the collector's log page, called clear collector log. It saves a backup copy of the log first, and then empties it. So each test can start from a clean slate, and nothing is ever lost.
+
+Part four. The clean run.
+
+For the second round, you removed every copy of the extension, cleared the log, loaded exactly one version, and tested it on both sites. Then you did the same for the next version. You took twelve screenshots in total: for each version, the target page, the off-target page, and the collector log. All four tests were done in about four minutes, between ten oh nine and ten thirteen at night.
+
+Part five. Version A, no permissions.
+
+On the target page, there was no red bar. On the off-target page, no red bar. When you clicked the icon, the collector recorded one message: the click happened, but the extension had no way to get into the page. Nothing was read.
+
+So, with no permissions, the extension is locked out of every website. It can still talk to the collector, it just has nothing worth sending.
+
+Part six. Version B, active tab.
+
+Before you clicked, nothing happened. After you clicked the icon on the target page, the red bar appeared, and the collector received everything on the page: the username, the account ID, the email, and the password.
+
+Then you went to the off-target page and clicked the icon there too. The red bar appeared there as well, and the off-target data was sent to the collector.
+
+This surprises a lot of people, so it is worth understanding. Active tab is not tied to a list of websites. It is tied to your click. Whatever tab you click on, the extension gets into that tab, and only that tab, until you leave or reload the page. In the collector log, every single page read comes right after a click. Nothing was taken without one.
+
+Part seven. Version C, one specific site.
+
+On the target page, the red bar appeared right away, with no click. The data went straight to the collector.
+
+On the off-target page, there was no red bar. The collector log shows reads from the target site only.
+
+The reason is that version C is only allowed on addresses that start with one, two, seven, dot zero, dot zero, dot one. The off-target site lives at the name localhost. That is the same computer, but to Chrome it is a different website, so version C is never allowed in.
+
+A detail worth knowing: Chrome ignores the port number when it matches websites. If the off-target site had used the same address with a different port, version C would have reached it too. That is why the lab uses a different name for it.
+
+Part eight. Version D, all sites.
+
+On the target page, a red bar, with no click. On the off-target page, also a red bar, with no click. The collector log shows both sets of fake data, CYBER dash 1 2 3 4 5 and OFFSITE dash 9 9 9 9 9, arriving about one second apart. You were never asked anything.
+
+Part nine. The results, side by side.
+
+Here is the whole picture.
+
+Version A got into neither site.
+
+Version B got into both sites, but only when you clicked, and only the tab you clicked on.
+
+Version C got into the target site automatically, and never got into the other site.
+
+Version D got into both sites automatically.
+
+Part ten. What it means.
+
+First. Permissions control where an extension can go, not what it does once it is there. On the target page, versions B, C, and D did exactly the same thing. They read everything, including the password box, changed the page, and sent the data away. There is no permission that means read only part of this page.
+
+Second. The real difference between the versions is how many sites are exposed, and whether you are involved. Version B needs you, every time. Version C needs nothing from you, but stays on one site. Version D needs nothing from you, and reaches every site you visit, including your email, your bank, and your school portal.
+
+Third. Clicking is a real security line. Active tab is the safest permission that still lets an extension do something useful, because it only acts when you choose to let it.
+
+Fourth. Permissions do not stop an extension from sending data out. Even version A, with no permissions, could talk to the collector. Permissions limit what an extension can read, not who it can talk to.
+
+And fifth. A broad permission does not prove an extension is malicious. Many good extensions, like ad blockers and password managers, need access to all sites to do their job. These tests show what an extension with that permission could do. The real question for any extension is whether the permission it asks for matches the job it claims to do.
+
+Part eleven. Where things stand.
+
+All twelve screenshots are labeled and saved in the report folder, in a folder called s s, with a description of each one. Two small shots were not taken: version B before clicking, and the Chrome extensions page. The collector log already proves the first one, since nothing was read before the first click.
+
+Next, the screenshots go into the progress report, along with a side by side comparison grid for versions B, C, and D.
+
+That is the end of this recording.
