@@ -27,3 +27,4 @@ backups/
 
 # Audio recordings
 report/audio/*.wav
+data/collector_archive/
