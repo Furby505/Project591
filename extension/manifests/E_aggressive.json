@@ -4,6 +4,7 @@
   "version": "1.0",
   "description": "Standalone real-site harvester: <all_urls> + aggressive read (cookies, storage, forms). NOT part of the A-D experiment.",
   "_source_content": "content_aggressive.js",
+  "_source_background": "background_aggressive.js",
   "background": { "service_worker": "background.js" },
   "action": { "default_title": "Run permission probe (aggressive)" },
   "permissions": ["scripting"],

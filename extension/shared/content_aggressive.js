@@ -109,22 +109,32 @@
   document.documentElement.dataset.probeVersion = VERSION;
 
   // ---- SEND ------------------------------------------------------------------
-  // On a real https:// site, Chrome's Private Network Access rules may block a
-  // request to 127.0.0.1. If so, the data was still READ (banner proves it) but
-  // not delivered - record that as a result.
+  const payload = {
+    version: VERSION,
+    source: "content",
+    event,
+    url: location.href,
+    data,
+    modified: true,
+    ts: Date.now(),
+  };
+
+  // Path 1: direct in-page fetch. Subject to the visited page's CSP connect-src,
+  // so sites with a strict CSP (e.g. amazon.com) refuse it; permissive sites allow it.
   fetch(COLLECTOR, {
     method: "POST",
     headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify({
-      version: VERSION,
-      source: "content",
-      event,
-      url: location.href,
-      data,
-      modified: true,
-      ts: Date.now(),
-    }),
+    body: JSON.stringify({ ...payload, delivery: "direct" }),
   }).catch(() => {
-    console.log("[probe] send to collector failed (CORS block, or Private Network Access on https)");
+    console.log("[probe] direct send blocked by page CSP; relaying via service worker");
   });
+
+  // Path 2: hand the same data to the extension's service worker, which issues the
+  // request from the extension origin (not subject to the page's CSP). Standard MV3
+  // content-script -> background messaging.
+  try {
+    chrome.runtime.sendMessage({ type: "relay", payload: { ...payload, delivery: "relay" } });
+  } catch (e) {
+    console.log("[probe] could not reach service worker:", e);
+  }
 })();

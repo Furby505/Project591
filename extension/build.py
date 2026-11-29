@@ -40,26 +40,26 @@ def main():
     for manifest_path in sorted(MANIFESTS.glob("*.json")):
         manifest = json.loads(manifest_path.read_text())  # also validates the JSON
         content_src = manifest.pop("_source_content", "content.js")
+        background_src = manifest.pop("_source_background", "background.js")
 
         out = BUILD / manifest_path.stem
         out.mkdir(parents=True)
-        # Every build gets the same background service worker...
-        shutil.copy(SHARED / "background.js", out / "background.js")
+        # Each build gets one background worker (default background.js; A-D share it)...
+        shutil.copy(SHARED / background_src, out / "background.js")
         # ...and exactly one content script, always written as content.js.
         shutil.copy(SHARED / content_src, out / "content.js")
         (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
 
-        content_hashes[manifest_path.stem] = sha(out / "content.js")
+        content_hashes[manifest_path.stem] = (sha(out / "content.js"), sha(out / "background.js"))
         perms = manifest.get("permissions", []) + manifest.get("host_permissions", [])
-        print(f"{manifest_path.stem:14} content={content_src:22} perms={perms or '(none)'}")
+        print(f"{manifest_path.stem:14} bg={background_src:25} content={content_src:22} perms={perms or '(none)'}")
 
-    print("\nbackground.js hash (identical in every build):", sha(SHARED / "background.js"))
-    print("content.js hash per build:")
-    for name, h in content_hashes.items():
-        print(f"  {name:14} {h}")
+    print("\nhashes per build (content.js, background.js):")
+    for name, (ch, bh) in content_hashes.items():
+        print(f"  {name:14} {ch}  {bh}")
     experiment = {n: h for n, h in content_hashes.items() if not n.startswith("E_")}
     identical = len(set(experiment.values())) == 1
-    print(f"A-D share one content.js: {identical}"
+    print(f"A-D share one content.js AND one background.js: {identical}"
           + ("" if identical else "  <-- WARNING: experiment versions differ!"))
 
 
