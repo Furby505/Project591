@@ -1,10 +1,29 @@
+# Python environments and cache
 .venv/
+.venv-test/
 __pycache__/
+.ipynb_checkpoints/
+
+# Generated experiment data
 data/*.jsonl
 data/*.flow
-.ipynb_checkpoints/
-extension/build/
-.chrome-test-profile/
-report/audio/*.wav
 data/results.csv
 data/status.json
+
+# Extension build and browser profile
+extension/build/
+.chrome-test-profile/
+
+# Third-party tools
+tools/browser-bailiff/
+
+# Private browser data
+data/private/
+data/real_extensions_raw.json
+data/netlog/
+
+# Local backups
+backups/
+
+# Audio recordings
+report/audio/*.wav

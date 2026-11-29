@@ -1,0 +1,4 @@
+"name","version","api_permissions","host_permissions","content_script_matches","optional_permissions","risk"
+"Dark Reader","4.9.135","alarms;fontSettings;scripting;storage","*://*/*","<all_urls>","contextMenus","HIGH"
+"Simple Translate","3.1.0","contextMenus;storage","","<all_urls>;http://*/*;https://*/*","","HIGH"
+"SingleFile","1.43.0","activeTab;contextMenus;declarativeNetRequest;downloads;offscreen;scripting;sidePanel;storage;tabs","<all_urls>","<all_urls>","bookmarks;clipboardWrite;identity;nativeMessaging;tabGroups","HIGH"

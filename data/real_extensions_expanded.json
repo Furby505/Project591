@@ -1,0 +1,153 @@
+[
+    {
+        "name":  "Dark Reader",
+        "version":  "4.9.135",
+        "extension_id":  "eimadpbcbfnmbkopoojfekhnkhdbieeh",
+        "declared_permissions":  [
+                                     "alarms",
+                                     "fontSettings",
+                                     "scripting",
+                                     "storage"
+                                 ],
+        "host_permissions":  [
+                                 "*://*/*"
+                             ],
+        "content_script_matches":  [
+                                       "\u003call_urls\u003e"
+                                   ],
+        "optional_permissions":  [
+                                     "contextMenus"
+                                 ],
+        "risk":  "HIGH",
+        "risk_reasons":  [
+                             "sensitive permission: \u003call_urls\u003e"
+                         ]
+    },
+    {
+        "name":  "Google Docs Offline",
+        "version":  "1.112.1",
+        "extension_id":  "ghbmnnjooekpmoecnnnilnnbdlolhkhi",
+        "declared_permissions":  [
+                                     "alarms",
+                                     "offscreen",
+                                     "storage",
+                                     "unlimitedStorage"
+                                 ],
+        "host_permissions":  [
+                                 "https://docs.google.com/*",
+                                 "https://drive.google.com/*"
+                             ],
+        "content_script_matches":  [
+
+                                   ],
+        "optional_permissions":  [
+
+                                 ],
+        "risk":  "LOW",
+        "risk_reasons":  [
+                             "minimal permissions"
+                         ]
+    },
+    {
+        "name":  "Chromapicker - Color Picker \u0026 Mixer",
+        "version":  "1.0.0",
+        "extension_id":  "glhdgidjphkmhkfggpjalehpopngbkge",
+        "declared_permissions":  [
+                                     "activeTab",
+                                     "clipboardWrite",
+                                     "scripting",
+                                     "storage"
+                                 ],
+        "host_permissions":  [
+
+                             ],
+        "content_script_matches":  [
+
+                                   ],
+        "optional_permissions":  [
+
+                                 ],
+        "risk":  "MEDIUM",
+        "risk_reasons":  [
+                             "moderate permission: scripting, storage"
+                         ]
+    },
+    {
+        "name":  "Simple Translate",
+        "version":  "3.1.0",
+        "extension_id":  "ibplnjkanclpjokhdolnendpplpjiace",
+        "declared_permissions":  [
+                                     "contextMenus",
+                                     "storage"
+                                 ],
+        "host_permissions":  [
+
+                             ],
+        "content_script_matches":  [
+                                       "\u003call_urls\u003e",
+                                       "http://*/*",
+                                       "https://*/*"
+                                   ],
+        "optional_permissions":  [
+
+                                 ],
+        "risk":  "HIGH",
+        "risk_reasons":  [
+                             "sensitive permission: \u003call_urls\u003e"
+                         ]
+    },
+    {
+        "name":  "Color Picker",
+        "version":  "2026.1.3",
+        "extension_id":  "kemglmedckibbmnfmeppkgconcpckepm",
+        "declared_permissions":  [
+                                     "storage"
+                                 ],
+        "host_permissions":  [
+
+                             ],
+        "content_script_matches":  [
+
+                                   ],
+        "optional_permissions":  [
+
+                                 ],
+        "risk":  "MEDIUM",
+        "risk_reasons":  [
+                             "moderate permission: storage"
+                         ]
+    },
+    {
+        "name":  "SingleFile",
+        "version":  "1.43.0",
+        "extension_id":  "mpiodijhokgodhhofbcjdecpffjipkle",
+        "declared_permissions":  [
+                                     "activeTab",
+                                     "contextMenus",
+                                     "declarativeNetRequest",
+                                     "downloads",
+                                     "offscreen",
+                                     "scripting",
+                                     "sidePanel",
+                                     "storage",
+                                     "tabs"
+                                 ],
+        "host_permissions":  [
+                                 "\u003call_urls\u003e"
+                             ],
+        "content_script_matches":  [
+                                       "\u003call_urls\u003e"
+                                   ],
+        "optional_permissions":  [
+                                     "bookmarks",
+                                     "clipboardWrite",
+                                     "identity",
+                                     "nativeMessaging",
+                                     "tabGroups"
+                                 ],
+        "risk":  "HIGH",
+        "risk_reasons":  [
+                             "sensitive permission: \u003call_urls\u003e"
+                         ]
+    }
+]
