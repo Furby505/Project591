@@ -197,8 +197,13 @@ Many legitimate extensions (ad blockers, grammar checkers, password managers) ne
 
 ## Next Steps
 
-- [ ] Automated script that repeats every version several times (plus a "no extension" baseline) and saves results to a spreadsheet
-- [ ] Capture network traffic with mitmproxy as a second, independent record
-- [ ] Look up the permissions of 5-10 real extensions and compare them to versions A-D
-- [ ] Test 3-5 real extensions against the fake website
+**Status: only the real-extension behavior tests are still NEEDED. A defensive
+example would be a nice addition.**
+
+- [x] Automated script that repeats every version several times (plus a "no extension" baseline) and saves results to a spreadsheet — done, 25 runs, 0 errors
+- [x] Capture network traffic with mitmproxy as a second, independent record — done, integrated into the automated runs
+- [x] Look up the permissions of 5-10 real extensions and compare them to versions A-D — done, 6 extensions surveyed with Browser Bailiff (3 HIGH / 2 MEDIUM / 1 LOW)
+- [x] Real-site demonstration (standalone E_aggressive harvester) — done, see `real_site_findings.md` (chess.com, amazon.com direct vs service-worker relay)
+- [ ] **NEEDED: Test 3-5 real extensions against the fake website** (behavior, not just declared permissions) — `data/real_extension_tests.csv` is still empty
+- [ ] Nice-to-have: a **defensive example** (e.g. restricting site access to "On click", activeTab, or an enterprise `ExtensionSettings` policy that blocks `<all_urls>`)
 - [ ] Charts and final report
