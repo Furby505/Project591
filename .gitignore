@@ -28,3 +28,6 @@ backups/
 # Audio recordings
 report/audio/*.wav
 data/collector_archive/
+
+# Screenshots may contain real personal data from real-site tests
+report/ss/
