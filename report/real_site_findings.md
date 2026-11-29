@@ -40,6 +40,28 @@ was refused. chess.com has a permissive CSP, so the same POST went through there
 (To confirm on the live page: DevTools -> Console shows a CSP violation naming
 `127.0.0.1`.)
 
+## Result 3 - amazon.com via the service worker: send succeeded
+
+E_aggressive was updated to send the harvested data two ways, each tagged:
+`delivery="direct"` (an in-page `fetch`, subject to the page CSP) and
+`delivery="relay"` (the content script hands the data to the extension's service
+worker, which makes the request from the extension origin). Re-running Amazon:
+
+- the `direct` copy was still refused by Amazon's CSP (as in Result 2);
+- the `relay` copy was **delivered** - a ~13 KB `real_page_read` with
+  `delivery="relay"`, sent from `chrome-extension://...` rather than the page.
+
+What the relayed capture contained (categories, not values): 14 cookies,
+25 `localStorage` items, 20 `sessionStorage` items, 54 form-field descriptors
+including a hidden `customerId`, plus session identifiers. No password field on
+the home page.
+
+The service worker runs in the extension origin, so the page's CSP `connect-src`
+does not govern its request. This is the standard MV3 content-script -> background
+messaging pattern used by most real extensions; here it shows that a site's CSP,
+which stopped the in-page send, does not stop a broad-permission extension that
+routes its send through its own worker.
+
 ## What this means for the report
 
 These two sites separate two different capabilities:
