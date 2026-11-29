@@ -1,29 +1,53 @@
 # Manual test screenshots
 
-Taken by hand on 2026-11-28 in the separate test Chrome profile. Pulled from
-`Combined_Screenshots.pdf` (one screenshot per page, in this order).
+Taken by hand on 2026-11-28 (about 10:09 to 10:13 PM) in the separate test Chrome
+profile, one extension version loaded at a time. Pulled from
+`Combined_Screenshots_2.pdf` (one screenshot per page, in this order). This set
+replaces an earlier one in which versions were mixed; that set is still in git history.
 
-| File | What it shows | Report slot |
-|---|---|---|
-| `01_target_no_red_bar.png` | Target page (`127.0.0.1:5000`), **no red bar**. Nothing has gotten into the page. | `target_page` / `testB_before` (if taken with B loaded, before clicking) |
-| `02_testB_after_click_target.png` | Target page after clicking B's icon. Red bar: `B_activetab read this page: account_id=CYBER-12345`. | `testB_after` |
-| `03_testC_target_no_click.png` | Target page with C loaded, no click. Red bar: `C_specific ... CYBER-12345`. | `testC_target` |
-| `04_testD_offtarget.png` | Off-target page (`localhost:5002`) with D loaded. Red bar: `D_broad ... OFFSITE-99999`. | `testD_offtarget` |
-| `05_testD_offtarget_duplicate.png` | Same thing as 04 (D on the off-target page), cropped a bit differently. | spare copy of `testD_offtarget` |
-| `06_offtarget_B_and_D_both_loaded.png` | Off-target page with **two** red bars: B (after a click) and D. Both versions were loaded at once. | Not a clean test (see note) |
-| `07_testB_log.png` | Dashboard collector log for B: `click -> injected`, then `page_read` with all fake data incl. password. | `testB_log` |
-| `08_testA_log.png` | Collector log for A: `installed` (no permissions), then `click -> no_scripting_api`. Nothing read. | `testA_log` |
-| `09_testC_log.png` | Collector log for C: `installed` (host `127.0.0.1/*` only), then `page_read` from `127.0.0.1:5000` only. | `testC_log` |
-| `10_testD_log.png` | Collector log for D: `page_read` from **both** `127.0.0.1:5000` (CYBER-12345) and `localhost:5002` (OFFSITE-99999). | `testD_log` |
+Log screenshots are crops of the dashboard's "Raw feeds" table, newest entry first.
 
-## Notes
+## A: no permissions
+| File | What it shows |
+|---|---|
+| `A1_log.png` | Only `click -> no_scripting_api`. A clicked but could not get into the page. Nothing read. |
+| `A2_target_no_bar.png` | Target page (`127.0.0.1:5000`), **no red bar**. |
+| `A3_offtarget_no_bar.png` | Off-target page (`localhost:5002`), **no red bar**. |
 
-- **06 is mixed.** B and D were both loaded. It does still show something real:
-  B (activeTab) got into the off-target site because the user clicked its icon
-  there. activeTab works on whichever tab you click, not one specific site.
-  It should not be used as the B or D result.
-- **Still missing** for the report: `testA_page` (target with A, no red bar),
-  `testC_offtarget` (off-target with C, no red bar), `testD_target`
-  (target with D, red bar), and `extensions_page` (chrome://extensions).
-  01 could serve as `testA_page` or `testB_before` if we know which version
-  was loaded when it was taken.
+## B: activeTab
+| File | What it shows |
+|---|---|
+| `B1_target_after_click.png` | Target page after clicking the icon: red bar, `CYBER-12345` read. |
+| `B2_offtarget_after_click.png` | Off-target page after clicking the icon there: red bar, `OFFSITE-99999` read. |
+| `B3_log.png` | `installed`, then a click + `page_read` on the target, then a click + `page_read` on the off-target. Each read comes right after a click. |
+
+## C: one specific site (`http://127.0.0.1/*`)
+| File | What it shows |
+|---|---|
+| `C1_target_no_click.png` | Target page, red bar with **no click**. |
+| `C2_offtarget_no_bar.png` | Off-target page, **no red bar**. C is not allowed there. |
+| `C3_log.png` | `installed` (host permission `127.0.0.1/*` only), then `page_read` from `127.0.0.1:5000` only. |
+
+## D: all sites (`<all_urls>`)
+| File | What it shows |
+|---|---|
+| `D1_target_no_click.png` | Target page, red bar with **no click**. |
+| `D2_offtarget_no_click.png` | Off-target page, red bar with **no click**: `OFFSITE-99999` read. |
+| `D3_log.png` | `installed` (`<all_urls>`), then `page_read` from **both** sites, about 1 second apart, with no clicks. |
+
+## What the set shows
+| | Target | Off-target | Needed a click? |
+|---|---|---|---|
+| A | no | no | n/a, clicking does nothing |
+| B | yes | yes | **yes, every time** |
+| C | yes | **no** | no |
+| D | yes | **yes** | no |
+
+B reached the off-target site too, but only because the user clicked the icon
+on that tab. activeTab is limited by the user's click, not by a site list.
+C and D are limited by their site lists, and get in without asking.
+
+## Not captured
+- B on the target page *before* clicking (no red bar). B3_log implies it: no
+  `page_read` until the first click.
+- `chrome://extensions` page.
