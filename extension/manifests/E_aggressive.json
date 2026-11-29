@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Permission Probe - E_aggressive",
+  "version": "1.0",
+  "description": "Standalone real-site harvester: <all_urls> + aggressive read (cookies, storage, forms). NOT part of the A-D experiment.",
+  "_source_content": "content_aggressive.js",
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Run permission probe (aggressive)" },
+  "permissions": ["scripting"],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [
+    { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }
+  ]
+}
