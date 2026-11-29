@@ -1,0 +1,109 @@
+Browser Extension Permissions. The whole project so far.
+
+This recording walks through the entire project, from the question we started with to the results we have tonight. It is meant to help you understand the work well enough to write about it, and to explain it out loud.
+
+Part one. The question.
+
+When you install a browser extension, Chrome shows you a warning, something like: read and change all your data on all websites. Most people accept without thinking about it.
+
+This project asks: how much does that permission level actually control what an extension can see and do? And second: what permissions do real, everyday extensions actually ask for?
+
+The project has two halves. Part A is a controlled experiment, where we build our own extension and change only its permissions. Part B looks at real extensions that people actually install.
+
+Part two. The lab.
+
+To test this safely, everything runs on this computer, and every piece of data is fake.
+
+There is a fake website, called the target. It looks like an account page after you log in, with a username, an account ID, CYBER dash 1 2 3 4 5, a favorite color, an email address, and a password box.
+
+There is a second fake website, called the off-target, with different fake data and the account ID OFFSITE dash 9 9 9 9 9. It stands in for some other website you happen to visit. It lives at the name localhost, instead of the number address the target uses. To Chrome, that makes it a completely different website.
+
+There is a fake attacker server, called the collector. It writes down everything that is sent to it. If data shows up there, an extension took it.
+
+And there is a results dashboard, a local web page that shows everything the experiment recorded, as it comes in.
+
+Part three. The test extension.
+
+We wrote one small extension that tries to do three things on any page it gets into. Read everything on the page, including the password box. Put a red bar at the top of the page, so you can see it got in. And send what it read to the collector.
+
+Then we built it four times. The code is identical in all four. Only the permission changes.
+
+Version A asks for nothing. Version B asks for active tab, which means access only when you click its icon. Version C asks for one specific site, the target. Version D asks for all sites.
+
+Because the code is the same, any difference in the results comes from the permission alone. That is what makes it a controlled experiment.
+
+Part four. The hand tests.
+
+First, you tested each version by hand, in a separate copy of Chrome with its own empty profile, so your real logins were never exposed.
+
+The first attempt went wrong in a useful way. Version B had been left loaded from an earlier session, so it was running at the same time as the version you were testing. One screenshot showed two red bars on the same page. The lesson: in a controlled experiment, you change one thing at a time. We added a button to clear the collector log between tests, and you ran all four versions again, one at a time, and took twelve clean screenshots.
+
+The hand tests showed this. Version A got into neither site. Version B got into a page only when you clicked its icon, and it worked on whichever tab you clicked, including the off-target site. Version C got into the target site automatically, and never got into the off-target site. Version D got into both sites automatically, with no click at all.
+
+Part five. The automated runs.
+
+A single hand test could be a fluke. So next, we ran the same procedure automatically, over and over, using a tool called Playwright that controls a browser by itself.
+
+Each run starts a brand new browser with exactly one version loaded. It opens the target page and waits. It clicks the extension's icon. It reloads the page. Then it opens the off-target page. Then it closes the browser and throws the profile away, so nothing carries over to the next run.
+
+We also added a baseline: the same steps with no extension at all. That is the control group. If something happens in the baseline, it was not caused by an extension.
+
+And while the runs happened, a second tool, called mitm proxy, recorded every network request the browser made. That is a second, independent record, separate from our own collector.
+
+We ran five rounds of all five setups, the baseline plus versions A through D. Twenty five runs in total, about three minutes. There were no errors.
+
+Part six. The automated results.
+
+Every version did exactly the same thing in all five of its runs.
+
+The baseline, with no extension: nothing was read, and nothing reached the collector, in five out of five runs. So the lab itself never leaks anything.
+
+Version A: nothing was read in five out of five runs. It still sent two messages to the collector each time: one saying it was installed, and one saying it was clicked but could not get in. So even with zero permissions, an extension can talk to an outside server. It just has nothing worth sending.
+
+Version B: before the click, it was locked out, five out of five. After the click, it read the whole page, including the password, five out of five. After the reload, its access was gone, five out of five. And it never reached the off-target page, because the script never clicked there.
+
+Version C: it got in before any click, read everything including the password, and was still there after the reload, five out of five. It never reached the off-target site, zero out of five.
+
+Version D: the same as C on the target site, five out of five. And it also read the off-target site, five out of five, with no click.
+
+The traffic recordings agree with all of this. The number of requests going to the collector climbs steadily from the baseline to version D. The only outside website contacted, in every run including the baseline, was a Google autofill service. That is Chrome's own background traffic, not the extension. None of the test extensions contacted anything except our own collector.
+
+Part seven. What Part A shows.
+
+First. Permissions control where an extension can go, not what it does once it is there. On the target page, versions B, C, and D did the exact same thing. They read everything, including the password box. There is no permission that means read only part of this page.
+
+Second. The difference between the versions is how many sites are exposed, and whether you are involved. B needs your click, every time, and loses access when you leave. C needs nothing from you, but stays on one site. D needs nothing from you, and reaches every site you visit.
+
+Third. Clicking is a real security line. Active tab is the safest permission that still lets an extension do useful work.
+
+Fourth. Permissions do not stop an extension from sending data out. They limit what it can read, not who it can talk to.
+
+Part eight. Part B, real extensions.
+
+The second half of the project looks at real extensions. Your teammate added this work. Using a tool called Browser Bailiff, they pulled the declared permissions out of six real extensions and gave each one a risk rating.
+
+Dark Reader, which makes websites dark, asks for access to all sites. Rated high.
+
+Simple Translate runs on every page, so it can translate text you select. Rated high.
+
+SingleFile, which saves a whole web page as one file, asks for all sites and a long list of other permissions. Rated high.
+
+Chromapicker, a color picker, uses active tab, the same click-to-access permission as our version B. Rated medium.
+
+Color Picker asks only for storage. Rated medium.
+
+And Google Docs Offline asks only for the Google Docs and Google Drive websites. Rated low.
+
+So three of the six real extensions sit at the same level as our version D. That is exactly the level our experiment showed can read every page you visit without asking. It does not mean those extensions are malicious. A dark mode tool really does need to touch every page to do its job. The real question for each one is whether the permission matches the job.
+
+Your teammate also recorded network captures of the target page with each real extension installed, three runs each, plus a no-extension baseline. In those captures, the only traffic is to the local test site. The spreadsheet for the real extension behavior tests has been started, but it does not have any results in it yet.
+
+Part nine. Where things stand.
+
+Part A, the controlled experiment, is complete. The lab works, all four versions were tested by hand with clean screenshots, and twenty five automated runs confirm the results with a baseline and an independent traffic record.
+
+Part B is underway. The permission survey of six real extensions is done, and the network captures are recorded. The behavior results for real extensions still need to be filled in.
+
+What is left: put the screenshots and the automated results into the report, make charts from the results spreadsheet, finish the real extension tests, and compare the real extensions against versions A through D.
+
+That is the end of this recording.
