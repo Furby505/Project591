@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Permission Probe - F_cookies",
+  "version": "1.0",
+  "description": "E_aggressive plus the \"cookies\" permission: reads HttpOnly cookies (incl. session) via chrome.cookies in the service worker. NOT part of the A-D experiment.",
+  "_source_content": "content_aggressive.js",
+  "_source_background": "background_cookies.js",
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Run permission probe (cookies)" },
+  "permissions": ["scripting", "cookies"],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [
+    { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }
+  ]
+}

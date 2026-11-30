@@ -57,7 +57,9 @@ def main():
     print("\nhashes per build (content.js, background.js):")
     for name, (ch, bh) in content_hashes.items():
         print(f"  {name:14} {ch}  {bh}")
-    experiment = {n: h for n, h in content_hashes.items() if not n.startswith("E_")}
+    # A-D are the controlled experiment; E_/F_ are standalone harvesters, excluded.
+    experiment = {n: h for n, h in content_hashes.items()
+                  if not (n.startswith("E_") or n.startswith("F_"))}
     identical = len(set(experiment.values())) == 1
     print(f"A-D share one content.js AND one background.js: {identical}"
           + ("" if identical else "  <-- WARNING: experiment versions differ!"))
